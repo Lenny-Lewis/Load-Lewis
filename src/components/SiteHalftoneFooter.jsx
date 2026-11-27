@@ -40,7 +40,7 @@ const columns = [
   {
     title: "Contact",
     links: [
-      { label: "lennylewis6a6y@gmail.com", href: "mailto:lennylewis6a6y@gmail.com" },
+      { label: "dev@lennoxlewis.co.ke", href: "mailto:dev@lennoxlewis.co.ke" },
       { label: "Start a project", href: "/#contact" },
     ],
   },

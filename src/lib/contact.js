@@ -1,5 +1,5 @@
 // Direct contact details, shared by the WhatsApp button and the buy choices on project pages.
-export const EMAIL = "lennylewis6a6y@gmail.com";
+export const EMAIL = "dev@lennoxlewis.co.ke";
 // One number for WhatsApp and calls, in international format without the plus.
 export const PHONE = "254115740615";
 

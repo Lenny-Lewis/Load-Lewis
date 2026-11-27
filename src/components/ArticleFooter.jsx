@@ -71,11 +71,11 @@ const ArticleFooter = () => {
               /Contact
             </p>
             <a
-              href="mailto:lennylewis6a6y@gmail.com"
+              href="mailto:dev@lennoxlewis.co.ke"
               onClick={() => track("email_click", { email_source: "article_footer" })}
               className="group inline-flex text-[18px] text-[#faf7f3] font-normal leading-[1.4] tracking-[-0.04em] hover:text-white transition-colors break-all"
             >
-              <HoverTextSlide text="lennylewis6a6y@gmail.com" />
+              <HoverTextSlide text="dev@lennoxlewis.co.ke" />
             </a>
           </div>
         </div>
