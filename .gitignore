@@ -27,3 +27,22 @@ dist-ssr
 
 # Virtual Environment
 venv/
+
+# Environment variants (keys/secrets); keep an example file committable
+.env.*
+!.env.example
+
+# Promo video production: local working files (renders, screen recordings, audio, AI voice/music)
+marketing/launch-promo/
+# Reference video from someone else's TikTok: not ours to redistribute
+Promo_Vid_Inspo.mp4
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# OS files
+Thumbs.db
+
+# Claude Code personal settings
+.claude/settings.local.json

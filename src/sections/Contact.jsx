@@ -1,12 +1,15 @@
-import { Component, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { track } from "../lib/analytics";
 import { useLocation } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 
 import TitleHeader from "../components/TitleHeader";
-import Globe3D from "@/components/ui/3d-globe";
 import useInView from "../hooks/useInView";
+
+// The globe (three.js + textures) loads in its own chunk, only once the visitor nears it.
+const Globe3D = lazy(() => import("@/components/ui/3d-globe"));
+const GLOBE_CLASS = "contact-globe-fade h-[350px] sm:h-[460px] md:h-[520px] lg:h-full lg:min-h-[520px]";
 
 const BUDGET_OPTIONS = [
   "Under $250",
@@ -63,7 +66,7 @@ const GLOBE_CONFIG = {
 };
 const STILL_GLOBE_CONFIG = { ...GLOBE_CONFIG, autoRotateSpeed: 0 };
 
-// The preloader holds the page until this fires.
+// Marks the globe as ready (the preloader no longer waits for it).
 const announceGlobeReady = () => {
   window.__CONTACT_3D_READY__ = true;
   window.dispatchEvent(new CustomEvent("contact-3d-ready"));
@@ -89,6 +92,11 @@ class GlobeBoundary extends Component {
 const Contact = () => {
   const reduceMotion = useReducedMotion();
   const { elementRef: globeRef, isInView: globeInView } = useInView({ rootMargin: "200px" });
+  // Once loaded, keep the globe mounted when it scrolls away (it only pauses).
+  const [globeRequested, setGlobeRequested] = useState(false);
+  useEffect(() => {
+    if (globeInView) setGlobeRequested(true);
+  }, [globeInView]);
   const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -304,14 +312,20 @@ const Contact = () => {
           </div>
           <div className="lg:col-span-7 min-h-96">
             <div ref={globeRef} className="w-full h-full rounded-3xl overflow-hidden">
-              <GlobeBoundary>
-                <Globe3D
-                  className="contact-globe-fade h-[350px] sm:h-[460px] md:h-[520px] lg:h-full lg:min-h-[520px]"
-                  config={reduceMotion ? STILL_GLOBE_CONFIG : GLOBE_CONFIG}
-                  frameloop={globeInView ? "always" : "never"}
-                  onReady={announceGlobeReady}
-                />
-              </GlobeBoundary>
+              {globeRequested ? (
+                <GlobeBoundary>
+                  <Suspense fallback={<div className={GLOBE_CLASS} />}>
+                    <Globe3D
+                      className={GLOBE_CLASS}
+                      config={reduceMotion ? STILL_GLOBE_CONFIG : GLOBE_CONFIG}
+                      frameloop={globeInView ? "always" : "never"}
+                      onReady={announceGlobeReady}
+                    />
+                  </Suspense>
+                </GlobeBoundary>
+              ) : (
+                <div className={GLOBE_CLASS} />
+              )}
             </div>
           </div>
         </div>

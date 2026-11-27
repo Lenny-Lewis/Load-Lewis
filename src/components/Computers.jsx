@@ -7,7 +7,7 @@ import CanvasLoader from "../Loader";
 const AXIS_LOCK_THRESHOLD = 10;
 
 const Computers = ({ isMobile }) => {
-  const computer = useGLTF("/desktop_pc/scene.gltf");
+  const computer = useGLTF("/desktop_pc/scene.glb");
 
   useEffect(() => {
     if (computer?.scene) {

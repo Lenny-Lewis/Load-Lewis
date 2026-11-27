@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
 import useInView from "../hooks/useInView";
-import ComputersCanvas from "./Computers";
 import Loader from "./ui/3d-box-loader-animation";
 import {
   attachSpline,
@@ -10,6 +9,19 @@ import {
   requestSplineScene,
   useSplineLoaded,
 } from "./persistentSplineStore";
+
+// three.js and the model load in their own chunk, after the page has painted.
+const ComputersCanvas = lazy(() => import("./Computers"));
+
+// Run once the browser is idle, so the 3D never competes with the first paint.
+const whenIdle = (callback) => {
+  if ("requestIdleCallback" in window) {
+    const id = window.requestIdleCallback(callback, { timeout: 1500 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(callback, 200);
+  return () => window.clearTimeout(id);
+};
 
 // Size and position of the robot inside its card.
 const SPLINE_STYLE = {
@@ -19,6 +31,12 @@ const SPLINE_STYLE = {
 
 const BoxLoadingState = () => (
   <div className="relative flex h-full min-h-[420px] w-full items-center justify-center overflow-hidden bg-black px-4 z-10">
+    <Loader />
+  </div>
+);
+
+const MobileLoadingState = () => (
+  <div className="flex h-full min-h-[360px] w-full items-center justify-center bg-black">
     <Loader />
   </div>
 );
@@ -35,6 +53,9 @@ const SplineRobotCard = ({ scene }) => {
   // Once the scene has been in view, keep it on the page. Removing it on
   // scroll-out made it download and render again every time it came back.
   const [hasEnteredView, setHasEnteredView] = useState(false);
+  const [isIdle, setIsIdle] = useState(false);
+
+  useEffect(() => whenIdle(() => setIsIdle(true)), []);
 
   useEffect(() => {
     if (isInView) setHasEnteredView(true);
@@ -73,7 +94,13 @@ const SplineRobotCard = ({ scene }) => {
     <div ref={elementRef} className="relative h-full w-full min-h-[480px] lg:min-h-full [clip-path:inset(-100vh_0_0_0)] bg-black flex items-center justify-center">
       {isMobile ? (
         <div className="h-full min-h-[360px] w-full" style={{ touchAction: "pan-y" }}>
-          <ComputersCanvas />
+          {isIdle ? (
+            <Suspense fallback={<MobileLoadingState />}>
+              <ComputersCanvas />
+            </Suspense>
+          ) : (
+            <MobileLoadingState />
+          )}
         </div>
       ) : shouldLoadScene ? (
         <div className="relative h-full w-full flex items-center justify-center">

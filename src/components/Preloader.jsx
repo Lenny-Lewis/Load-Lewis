@@ -36,8 +36,10 @@ const QUICK_PIECES_STAGGER = 0.025;
 
 // Minimum time the logo stays on screen before the exit can begin.
 const MIN_LOGO_MS = 1200;
-// Fallback in case a remote 3D asset never reports readiness.
-const MAX_WAIT_MS = 8000;
+// Longest the intro waits for the hero 3D; after that it leaves and the scene
+// fades in on its own (it has its own loader). Kept short so the hero text
+// paints quickly.
+const MAX_WAIT_MS = 2500;
 const OVERLAY_FADE_MS = 900;
 
 const SPLINE_ASSETS = [
@@ -93,7 +95,6 @@ const Preloader = ({ onComplete, waitForScenes = true, quick = false }) => {
     let rafId = 0;
     let logoShown = false;
     let heroReady = Boolean(window.__HERO_3D_READY__);
-    let contactReady = Boolean(window.__CONTACT_3D_READY__);
 
     const schedule = (callback, delay) => {
       const id = window.setTimeout(() => {
@@ -199,19 +200,15 @@ const Preloader = ({ onComplete, waitForScenes = true, quick = false }) => {
     };
 
     const checkReady = () => {
-      if (logoShown && (!waitScenes || (heroReady && contactReady))) startSequence();
+      // Only the hero is waited for; the Contact globe is far down the page.
+      if (logoShown && (!waitScenes || heroReady)) startSequence();
     };
     const onHeroReady = () => {
       heroReady = true;
       checkReady();
     };
-    const onContactReady = () => {
-      contactReady = true;
-      checkReady();
-    };
 
     window.addEventListener("hero-3d-ready", onHeroReady);
-    window.addEventListener("contact-3d-ready", onContactReady);
 
     schedule(() => {
       logoShown = true;
@@ -221,7 +218,6 @@ const Preloader = ({ onComplete, waitForScenes = true, quick = false }) => {
 
     return () => {
       window.removeEventListener("hero-3d-ready", onHeroReady);
-      window.removeEventListener("contact-3d-ready", onContactReady);
       timers.forEach(window.clearTimeout);
       cancelAnimationFrame(rafId);
     };
