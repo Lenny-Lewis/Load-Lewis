@@ -1,0 +1,4 @@
+Model: "Santa Claus" (https://sketchfab.com/3d-models/santa-claus-bc1abd353b614173af16f6a4a2b6ab1a)
+Author: DobleU (https://sketchfab.com/dobleuww)
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: compressed (meshopt geometry, WebP textures at 1024px) for the web.

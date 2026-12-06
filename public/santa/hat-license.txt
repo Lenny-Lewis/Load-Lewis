@@ -1,0 +1,4 @@
+Model: "Christmas Hat" (glTF, exported from Sketchfab)
+Author and license: NOT YET CONFIRMED. The download did not include a license file.
+Add the Sketchfab page, author and license here once known.
+Changes: compressed (meshopt geometry, WebP textures at 512px) for the web.

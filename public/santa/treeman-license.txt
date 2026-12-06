@@ -1,0 +1,4 @@
+Model: "Titan XMas Treeman" (https://sketchfab.com/3d-models/titan-xmas-treeman-cdb0985f780144e2aebb83510f0e22e3)
+Author: rendysix (https://sketchfab.com/rendysix)
+License (as labelled by the uploader): CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: compressed (meshopt geometry, WebP textures at 1024px) for the web.

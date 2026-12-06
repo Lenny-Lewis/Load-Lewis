@@ -1,7 +1,10 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+
+import { isFestive } from "@/lib/season";
+import SleighTeamModel from "@/components/festive/SleighTeamModel";
 
 /*
  * Airline-style routes: from one hub, a glowing line shoots along the great
@@ -28,6 +31,25 @@ const FLIGHT_SHARE = 0.62; // the part of the cycle the line is moving
 const TAIL = 0.42; // length of the glowing part, as a share of the route
 const SEGMENTS = 72;
 const MAX_DELTA = 0.1; // rendering pauses off-screen, so a delta can be huge
+
+// In season the moving lines become Santa's sleigh and reindeer, trailing a
+// short wake of gold. Flights are slower and only every other route carries a
+// sleigh, so the sky stays readable rather than swarming.
+const FESTIVE = {
+  color: "#f3d98b",
+  cycle: 12,
+  flightShare: 0.55,
+  tail: 0.16,
+  base: 0.07,
+};
+
+// Santa's sleigh team (see festive/SleighTeamModel), sized to the globe.
+const SLED_LENGTH = 0.13; // the sleigh's length, as a share of the globe's radius
+
+const _basis = new THREE.Matrix4();
+const _x = new THREE.Vector3();
+const _y = new THREE.Vector3();
+const _z = new THREE.Vector3();
 
 /** Same mapping as the globe's Earth texture. */
 export function locationToVector(lat: number, lng: number, radius: number) {
@@ -84,6 +106,62 @@ const FRAGMENT = `
   }
 `;
 
+/**
+ * The sleigh team riding a route. `progress` holds how far along (0–1) the
+ * flight is, or a value outside that range while grounded.
+ */
+function SleighTeam({
+  curve,
+  radius,
+  progress,
+  color,
+}: {
+  curve: THREE.CatmullRomCurve3;
+  radius: number;
+  progress: MutableRefObject<number>;
+  color: THREE.Color;
+}) {
+  const team = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    const g = team.current;
+    if (!g) return;
+    const t = progress.current;
+    const flying = t > 0 && t < 1;
+    g.visible = flying;
+    if (!flying) return;
+    // The sleigh rides the tip of the gold wake; the team faces along the
+    // route, upright off the surface. It grows in on take-off and shrinks away on landing.
+    curve.getPointAt(t, g.position);
+    curve.getTangentAt(t, _x);
+    _y.copy(g.position).normalize();
+    _y.addScaledVector(_x, -_y.dot(_x)).normalize();
+    _z.crossVectors(_x, _y);
+    g.quaternion.setFromRotationMatrix(_basis.makeBasis(_x, _y, _z));
+    g.scale.setScalar(Math.min(1, t / 0.06, (1 - t) / 0.06));
+  });
+
+  return (
+    <group ref={team} visible={false}>
+      <SleighTeamModel length={radius * SLED_LENGTH} color={color} />
+    </group>
+  );
+}
+
+// If the sleigh model can't load, the routes simply fly without it rather than
+// taking the whole globe down.
+class SleighBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function Route({
   from,
   to,
@@ -91,6 +169,8 @@ function Route({
   color,
   offset,
   animate,
+  festive = false,
+  sled = false,
 }: {
   from: GlobeLocation;
   to: GlobeLocation;
@@ -98,10 +178,18 @@ function Route({
   color: THREE.Color;
   offset: number;
   animate: boolean;
+  /** Seasonal timing: slower flights and a short gold wake. */
+  festive?: boolean;
+  /** Fly Santa's sleigh along this route (only while animating). */
+  sled?: boolean;
 }) {
+  const cycle = festive ? FESTIVE.cycle : CYCLE_SECONDS;
+  const flightShare = festive ? FESTIVE.flightShare : FLIGHT_SHARE;
+  const tail = festive ? FESTIVE.tail : TAIL;
+  const curve = useMemo(() => routeCurve(from, to, radius), [from, to, radius]);
   const geometry = useMemo(
-    () => new THREE.TubeGeometry(routeCurve(from, to, radius), SEGMENTS, radius * 0.0055, 6, false),
-    [from, to, radius],
+    () => new THREE.TubeGeometry(curve, SEGMENTS, radius * 0.0055, 6, false),
+    [curve, radius],
   );
   const material = useMemo(
     () =>
@@ -112,15 +200,15 @@ function Route({
           uColor: { value: color },
           // Held still, the whole route simply shows as a steady line.
           uHead: { value: animate ? 0 : 2 },
-          uTail: { value: animate ? TAIL : 0.001 },
-          uBase: { value: animate ? 0.13 : 0.45 },
+          uTail: { value: animate ? tail : 0.001 },
+          uBase: { value: animate ? (festive ? FESTIVE.base : 0.13) : 0.45 },
         },
         transparent: true,
         depthWrite: false,
         toneMapped: false,
         blending: THREE.AdditiveBlending,
       }),
-    [color, animate],
+    [color, animate, tail, festive],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
@@ -136,14 +224,21 @@ function Route({
 
   const ring = useRef<THREE.Mesh>(null);
   const ringMaterial = useRef<THREE.MeshBasicMaterial>(null);
-  const clock = useRef(offset * CYCLE_SECONDS);
+  const clock = useRef(offset * cycle);
+  const showSled = sled && animate;
+  // In season, a route without a sleigh stays a faint, still path.
+  const moving = animate && (!festive || sled);
+  // How far along the sleigh is; read by SleighTeam every frame.
+  const progress = useRef(-1);
 
   useFrame((_, delta) => {
-    if (!animate) return;
+    if (!moving) return;
     clock.current += Math.min(delta, MAX_DELTA);
-    const phase = (clock.current % CYCLE_SECONDS) / CYCLE_SECONDS;
-    const head = (phase / FLIGHT_SHARE) * (1 + TAIL);
+    const phase = (clock.current % cycle) / cycle;
+    const head = (phase / flightShare) * (1 + tail);
     material.uniforms.uHead.value = head;
+    // The sleigh rides the tip of the gold wake.
+    progress.current = head;
     // Starts as the tip lands, then spreads and fades while the tail drains away.
     const pulse = Math.min(Math.max((head - 1) / 0.75, 0), 1);
     if (ring.current && ringMaterial.current) {
@@ -159,6 +254,13 @@ function Route({
   return (
     <>
       <mesh geometry={geometry} material={material} />
+      {showSled && (
+        <SleighBoundary>
+          <Suspense fallback={null}>
+            <SleighTeam curve={curve} radius={radius} progress={progress} color={color} />
+          </Suspense>
+        </SleighBoundary>
+      )}
       {/* The destination dot */}
       <mesh position={landing.position} quaternion={landing.quaternion}>
         <circleGeometry args={[radius * 0.012, 16]} />
@@ -240,7 +342,11 @@ export function GlobeRoutes({
   radius: number;
   animate: boolean;
 }) {
-  const color = useMemo(() => new THREE.Color(routes.color ?? "#8b5cf6"), [routes.color]);
+  const festive = isFestive();
+  const color = useMemo(
+    () => new THREE.Color(festive ? FESTIVE.color : (routes.color ?? "#8b5cf6")),
+    [routes.color, festive],
+  );
   return (
     <>
       <Hub location={routes.origin} radius={radius} color={color} animate={animate} />
@@ -254,6 +360,8 @@ export function GlobeRoutes({
           // Golden-ratio spacing, so flights set off in an irregular, busy rhythm.
           offset={(index * 0.618034) % 1}
           animate={animate}
+          festive={festive}
+          sled={festive && index % 2 === 0}
         />
       ))}
     </>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { useMediaQuery } from "react-responsive";
 
 import useInView from "../hooks/useInView";
+import { isFestive } from "../lib/season";
 import Loader from "./ui/3d-box-loader-animation";
 import {
   attachSpline,
@@ -12,6 +13,8 @@ import {
 
 // three.js and the model load in their own chunk, after the page has painted.
 const ComputersCanvas = lazy(() => import("./Computers"));
+// In season, desktop shows a Santa instead of the robot (its own chunk too).
+const SantaCanvas = isFestive() ? lazy(() => import("./festive/SantaCanvas")) : null;
 
 // Run once the browser is idle, so the 3D never competes with the first paint.
 const whenIdle = (callback) => {
@@ -54,6 +57,9 @@ const SplineRobotCard = ({ scene }) => {
   // scroll-out made it download and render again every time it came back.
   const [hasEnteredView, setHasEnteredView] = useState(false);
   const [isIdle, setIsIdle] = useState(false);
+  // If the Santa model can't load, fall back to the robot.
+  const [santaFailed, setSantaFailed] = useState(false);
+  const showSanta = Boolean(SantaCanvas) && !isMobile && !santaFailed;
 
   useEffect(() => whenIdle(() => setIsIdle(true)), []);
 
@@ -79,7 +85,8 @@ const SplineRobotCard = ({ scene }) => {
 
   // Already loaded on an earlier visit to this page: show it straight away.
   const shouldLoadScene =
-    !isMobile && (isSplineLoaded || (shouldHydrate && (isInView || hasEnteredView)));
+    !isMobile && !showSanta && (isSplineLoaded || (shouldHydrate && (isInView || hasEnteredView)));
+  const shouldLoadSanta = showSanta && shouldHydrate && (isInView || hasEnteredView);
 
   // The scene lives at the App level (see PersistentSpline) so it survives
   // route changes; this card only lends it a place on the page.
@@ -102,6 +109,14 @@ const SplineRobotCard = ({ scene }) => {
             <MobileLoadingState />
           )}
         </div>
+      ) : showSanta ? (
+        shouldLoadSanta ? (
+          <Suspense fallback={<BoxLoadingState />}>
+            <SantaCanvas active={isInView} onError={() => setSantaFailed(true)} />
+          </Suspense>
+        ) : (
+          <BoxLoadingState />
+        )
       ) : shouldLoadScene ? (
         <div className="relative h-full w-full flex items-center justify-center">
           {!isSplineLoaded && (

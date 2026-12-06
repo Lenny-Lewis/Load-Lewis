@@ -555,7 +555,7 @@ section {
 
     input,
     textarea {
-      @apply w-full px-5 py-4 md:text-[15px] text-sm placeholder:text-blue-50 bg-blue-100 rounded-[8px] border border-white/5 focus:border-[#8b5cf6]/80 focus:ring-1 focus:ring-[#8b5cf6]/80 focus:outline-none transition-all duration-300 shadow-[inset_0_1px_3px_rgba(0,0,0,0.2)];
+      @apply w-full px-5 py-4 md:text-[15px] text-sm placeholder:text-blue-50 bg-blue-100 rounded-[8px] border border-white/5 focus:border-[var(--primary)]/80 focus:ring-1 focus:ring-[var(--primary)]/80 focus:outline-none transition-all duration-300 shadow-[inset_0_1px_3px_rgba(0,0,0,0.2)];
     }
 
     a {
@@ -1294,7 +1294,7 @@ section {
   pointer-events: none;
 }
 .career-factory-label {
-  --accent: #8b5cf6;
+  --accent: var(--primary);
   position: absolute;
   left: 0;
   top: 0;
@@ -1362,7 +1362,7 @@ section {
   background: #141417;
   box-shadow: 0 1.5rem 5rem rgba(0,0,0,0.5);
 }
-.career-factory-modal__card > span { color: #8b5cf6; font: 0.65rem ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.career-factory-modal__card > span { color: var(--primary); font: 0.65rem ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; }
 .career-factory-modal__card h3 { margin: 0.55rem 2rem 0.35rem 0; color: #fff; font-size: clamp(1.25rem, 3vw, 1.8rem); }
 .career-factory-modal__card p { margin: 1rem 0 0; color: #d9ecff; font-size: 0.93rem; line-height: 1.7; }
 .career-factory-modal__card .career-factory-modal__meta { margin-top: 0; color: #839cb5; font-size: 0.75rem; }
@@ -1502,7 +1502,7 @@ section {
 
 .boxes .box .face-front {
   transform: rotateY(0deg) translateZ(calc(var(--size) / 2));
-  background: #8b5cf6;
+  background: var(--primary);
 }
 
 .boxes .box .face-right {
@@ -1675,7 +1675,7 @@ section {
 .nav-logo-text {
   color: var(--color-neutral-100, #f5f5f5);
   letter-spacing: -0.02em;
-  font-size: 1.35rem;
+  font-size: 1.6rem;
   font-weight: 700;
   transition: opacity 0.3s ease;
 }
@@ -2014,3 +2014,614 @@ section {
   }
 }
 
+
+/* ── Festive season (1 Dec – 6 Jan). The `festive` class is added to <html>
+   by src/lib/season.js; outside the season none of this applies. ── */
+.festive {
+  /* The site's purple accent turns Christmas red for the season. Hover and
+     focus colours, rings, badges and anything else on the theme follow it. */
+  --primary: #d42a35;
+  --primary-foreground: #ffffff;
+  --ring: #d42a35;
+  --color-primary: #d42a35;
+  --frost: #dbeafe;
+  --frost-deep: #93c5fd;
+  --warm-light: #fbbf24;
+  --holly: #b91c1c;
+}
+
+/* Feedback: the purple rating stars turn Christmas red (the rings keep their colours). */
+.festive #feedback .text-chart-4 {
+  color: #d42a35;
+}
+
+/* Loader: the stars become frost-blue snowflakes (Preloader.jsx) with a soft glow. */
+.festive .loader-wordmark__stars {
+  color: var(--frost);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--frost-deep) 60%, transparent));
+}
+
+/* ── Festive buttons ──
+   A restrained seasonal finish: a hairline edge of gold and frost that slowly
+   travels round the button, and a soft sheen that passes across it every few
+   seconds. Both are drawn on pseudo-elements that follow the button's own
+   corner radius, so nothing changes size or position. */
+@property --festive-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.festive .cta-button,
+.festive .nav-close-btn,
+.festive .festive-btn,
+.festive #contact .contact-form-submit {
+  isolation: isolate;
+}
+
+/* The trimmings need a positioned button to sit on. The menu's own Close
+   button is already absolutely positioned (top right of the open menu), so it
+   is left as it is. */
+.festive .cta-button,
+.festive .nav-close-btn:not(.menu-close-btn),
+.festive .festive-btn,
+.festive #contact .contact-form-submit {
+  position: relative;
+}
+
+/* Buttons that already have a 1px border: lay the hairline over it. */
+.festive .nav-close-btn,
+.festive .festive-btn.border {
+  --festive-ring-inset: -1px;
+}
+
+.festive .cta-button::before,
+.festive .nav-close-btn::before,
+.festive .festive-btn::before,
+.festive #contact .contact-form-submit::before {
+  content: "";
+  position: absolute;
+  inset: var(--festive-ring-inset, 0);
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--festive-angle),
+    rgba(212, 175, 55, 0.25) 0deg,
+    #f3d98b 50deg,
+    #fff7e0 75deg,
+    #dbeafe 105deg,
+    rgba(147, 197, 253, 0.3) 160deg,
+    rgba(212, 175, 55, 0.25) 230deg,
+    #e8c766 300deg,
+    rgba(212, 175, 55, 0.25) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.85;
+  transition: opacity 0.3s ease;
+  animation: festive-ring 9s linear infinite;
+}
+
+.festive .cta-button::after,
+.festive .nav-close-btn::after,
+.festive .festive-btn::after,
+.festive #contact .contact-form-submit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+      105deg,
+      transparent 40%,
+      rgba(255, 250, 235, 0.32) 50%,
+      transparent 60%
+    )
+    no-repeat;
+  background-size: 300% 100%;
+  background-position: 150% 0;
+  animation: festive-sheen 7s ease-in-out infinite;
+}
+
+.festive .cta-button:hover::before,
+.festive .nav-close-btn:hover::before,
+.festive .festive-btn:hover::before,
+.festive #contact .contact-form-submit:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+.festive #contact .contact-form-submit:disabled::before,
+.festive #contact .contact-form-submit:disabled::after {
+  animation: none;
+  opacity: 0.4;
+}
+
+/* The Menu and pricing buttons sit side by side with others: start them at
+   different points so the sheen doesn't pass every button at once. */
+.festive .nav-close-btn::after { animation-delay: -2.5s; }
+.festive .festive-btn::after { animation-delay: -4.5s; }
+
+@keyframes festive-ring {
+  to { --festive-angle: 360deg; }
+}
+
+@keyframes festive-sheen {
+  0%, 62% { background-position: 150% 0; }
+  88%, 100% { background-position: -50% 0; }
+}
+
+/* ── Festive hero button: a red Christmas card ──
+   Rich red with snow falling over white pines and a reindeer (CtaWinterScene).
+   On hover the red shrinks into the arrow's circle, as the normal button does,
+   leaving a deep wine "night" behind the scene. */
+.festive .cta-button {
+  background: linear-gradient(180deg, #3a0a12 0%, #24060b 100%);
+}
+
+.festive .cta-button .bg-circle {
+  background: radial-gradient(120% 140% at 30% 20%, #d42a35 0%, #b3121f 45%, #8c0c18 100%);
+}
+
+.festive .cta-button .text {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(60, 0, 8, 0.55);
+}
+
+.festive .cta-button .arrow-wrapper {
+  z-index: 2;
+}
+
+/* The black arrow reads white on red, and turns dark again in its hover circle. */
+.festive .cta-button .arrow-wrapper img {
+  filter: brightness(0) invert(1);
+}
+
+.festive .cta-button:hover .arrow-wrapper {
+  background: #fff7ef;
+}
+
+.festive .cta-button:hover .arrow-wrapper img {
+  filter: brightness(0) saturate(100%) invert(12%) sepia(80%) saturate(4000%) hue-rotate(345deg);
+}
+
+.cta-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cta-scene__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cta-scene__fill {
+  fill: #fff6f2;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
+}
+
+.cta-scene__line {
+  fill: none;
+  stroke: #fff6f2;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.cta-scene__antler {
+  fill: none;
+  stroke: #fff6f2;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cta-scene__antler--far {
+  stroke-width: 0.9;
+  opacity: 0.72;
+}
+
+/* Details cut back into the white silhouette in the button's red. */
+.cta-scene__eye {
+  fill: #8c0c18;
+}
+
+.cta-scene__contour {
+  fill: none;
+  stroke: rgba(140, 12, 24, 0.35);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+.cta-scene__collar {
+  fill: none;
+  stroke: #b3121f;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.cta-scene__bell {
+  fill: #fcd34d;
+  filter: drop-shadow(0 0 1.5px rgba(252, 211, 77, 0.9));
+}
+
+.cta-scene__hills {
+  fill: rgba(255, 240, 236, 0.16);
+}
+
+.cta-scene__star {
+  fill: #fcd34d;
+  filter: drop-shadow(0 0 2px rgba(252, 211, 77, 0.9));
+}
+
+/* Two layers of flakes drifting down at different speeds; they fade out
+   before the ground so they never cover the scene. */
+.cta-scene__snow {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0.9px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.5) 0.6px, transparent 1.2px);
+  background-size: 37px 29px, 23px 19px;
+  background-position: 0 0, 11px 7px;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 85%);
+  animation: cta-snowfall 5s linear infinite;
+}
+
+@keyframes cta-snowfall {
+  to { background-position: 0 29px, 11px 26px; }
+}
+
+/* ── Festive pricing buttons ──
+   The same red Christmas card as the hero button. The recommended tier is the
+   bright red; the others a deeper wine red, so it still stands out. */
+.festive .festive-btn--card {
+  overflow: hidden;
+  border: 1px solid rgba(255, 220, 200, 0.12);
+  background: radial-gradient(120% 160% at 30% 10%, #6e1420 0%, #4a0c15 55%, #300810 100%);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+}
+
+.festive .festive-btn--card.festive-btn--popular {
+  border-color: rgba(255, 220, 200, 0.2);
+  background: radial-gradient(120% 160% at 30% 10%, #d42a35 0%, #b3121f 45%, #8c0c18 100%);
+  box-shadow: 0 12px 28px -10px rgba(179, 18, 31, 0.6);
+}
+
+/* These have a border now, so lay the gold hairline over it. */
+.festive .festive-btn--card {
+  --festive-ring-inset: -1px;
+}
+
+.festive-btn__label {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 1px 2px rgba(50, 0, 8, 0.7);
+}
+
+/* Lower and fainter than on the hero button, so the long label stays clear. */
+.cta-scene--wide .cta-scene__art {
+  transform: translateY(14%);
+  opacity: 0.5;
+}
+
+.festive-btn--popular .cta-scene--wide .cta-scene__art {
+  opacity: 0.6;
+}
+
+/* ── Festive contact submit ──
+   The bright red Christmas card, with the scene split to the two edges (the
+   button is short and wide) and the label centred between. */
+.festive #contact .contact-form-submit--festive {
+  overflow: hidden;
+  color: #fff;
+  border: 1px solid rgba(255, 220, 200, 0.2);
+  background: radial-gradient(120% 220% at 30% 0%, #d42a35 0%, #b3121f 45%, #8c0c18 100%);
+  box-shadow: 0 10px 24px -12px rgba(179, 18, 31, 0.6);
+  --festive-ring-inset: -1px;
+}
+
+.cta-scene__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 22%;
+}
+
+.cta-scene__side {
+  position: absolute;
+  bottom: 0;
+  height: 78%;
+  width: auto;
+}
+
+.cta-scene__side--left {
+  left: 4px;
+  aspect-ratio: 90 / 37;
+}
+
+.cta-scene__side--right {
+  right: 4px;
+  height: 70%;
+  aspect-ratio: 50 / 33;
+}
+
+/* ── Festive menu panel ──
+   The open/close sweep is untouched: the purple and grey layers still slide
+   across first. Only the final panel they reveal becomes a winter night: deep
+   red-black edged in gold, snow falling, pines and a reindeer along the
+   bottom. The ambient shapes turn red, gold and pine green, and the links warm
+   to gold on hover. */
+.festive .backdrop-layer:not(.first):not(.second) {
+  background: radial-gradient(120% 70% at 100% 0%, #3a0a12 0%, #1a0609 55%, #0f0406 100%);
+  border-left-color: rgba(243, 217, 139, 0.28);
+}
+
+/* The first layer of the sweep flashes festive red instead of purple. */
+.festive .backdrop-layer.first {
+  background-color: #b3121f;
+}
+
+.festive-menu-night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.festive-menu-night > .cta-scene__snow {
+  background-size: 61px 47px, 37px 31px;
+  opacity: 0.55;
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: festive-menu-snow 9s linear infinite;
+}
+
+@keyframes festive-menu-snow {
+  to { background-position: 0 47px, 11px 38px; }
+}
+
+/* The scene: the split layout of the contact button, at panel size, kept
+   faint so the links read first. Its own snow is replaced by the panel's. */
+.festive-menu-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(80px, 14vh, 130px);
+  opacity: 0.38;
+}
+
+.festive-menu-scene .cta-scene__snow {
+  display: none;
+}
+
+.festive-menu-scene .cta-scene__side--left {
+  left: auto;
+  right: 30%;
+}
+
+.festive-menu-scene .cta-scene__side--right {
+  right: 3%;
+}
+
+/* Ambient shapes in red, gold and pine green instead of indigo and pink. */
+.festive .bg-shape circle:nth-child(3n + 1),
+.festive .bg-shape-4 path:nth-child(odd) {
+  fill: rgba(212, 42, 53, 0.26);
+}
+
+.festive .bg-shape circle:nth-child(3n + 2) {
+  fill: rgba(243, 217, 139, 0.2);
+}
+
+.festive .bg-shape circle:nth-child(3n),
+.festive .bg-shape-4 path:nth-child(even) {
+  fill: rgba(34, 139, 84, 0.24);
+}
+
+.festive .bg-shape-2 path:nth-child(1),
+.festive .bg-shape-5 line:nth-child(1) {
+  stroke: rgba(212, 42, 53, 0.3);
+}
+
+.festive .bg-shape-2 path:nth-child(2),
+.festive .bg-shape-5 line:nth-child(2) {
+  stroke: rgba(243, 217, 139, 0.2);
+}
+
+.festive .bg-shape-5 line:nth-child(3) {
+  stroke: rgba(34, 139, 84, 0.24);
+}
+
+.festive .nav-link-hover-bg {
+  background: linear-gradient(90deg, rgba(179, 18, 31, 0.32), rgba(179, 18, 31, 0.08));
+  box-shadow: inset 2px 0 0 #f3d98b;
+}
+
+.festive .nav-link:hover {
+  color: #fbe7b0;
+}
+
+/* ── Festive Menu button: one small gold sparkle on the corner ── */
+.festive-menu-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.festive-star {
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  width: 11px;
+  height: 11px;
+  filter: drop-shadow(0 0 3px rgba(243, 217, 139, 0.7));
+  animation: festive-twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes festive-twinkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.6; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+
+/* ── Festive text ── */
+
+/* A Santa hat on the S of "Shaping". */
+.festive-hat-letter {
+  position: relative;
+  display: inline-block;
+}
+
+.festive-hat {
+  position: absolute;
+  left: -0.14em;
+  top: -0.36em;
+  width: 0.68em;
+  height: auto;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* A slow gold-and-frost shimmer across "Results". */
+.festive-shimmer {
+  background: linear-gradient(100deg, #ffffff 0%, #ffffff 30%, #fde68a 42%, #fbbf24 50%, #dbeafe 60%, #ffffff 72%, #ffffff 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: festive-shimmer 7s ease-in-out infinite;
+}
+
+@keyframes festive-shimmer {
+  0% { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+
+/* The hero's rolling words in season: each icon hangs as a glossy bauble with
+   a gold cap, and each word is coloured with "snow" settled along its top. The
+   tone comes from data-tone on the word's row. */
+.hero-text [data-tone="red"] { --tone: #f87171; --tone-light: #fecaca; --tone-deep: #b91c1c; }
+.hero-text [data-tone="green"] { --tone: #4ade80; --tone-light: #bbf7d0; --tone-deep: #15803d; }
+.hero-text [data-tone="gold"] { --tone: #fbbf24; --tone-light: #fde68a; --tone-deep: #b45309; }
+.hero-text [data-tone="frost"] { --tone: #93c5fd; --tone-light: #dbeafe; --tone-deep: #1d4ed8; }
+
+.festive-word-bauble {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--tone-light) 38%, var(--tone) 100%);
+  box-shadow:
+    inset 0 -0.08em 0.16em color-mix(in srgb, var(--tone-deep) 55%, transparent),
+    0 0 0.35em color-mix(in srgb, var(--tone) 45%, transparent);
+  transform-origin: 50% -0.12em;
+  animation: festive-word-swing 3.2s ease-in-out infinite;
+}
+
+/* The gold cap the bauble hangs from. */
+.festive-word-bauble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.07em;
+  width: 0.2em;
+  height: 0.11em;
+  transform: translateX(-50%);
+  border-radius: 0.03em 0.03em 0.02em 0.02em;
+  background: linear-gradient(90deg, #b45309, #fde68a 45%, #d4a017);
+}
+
+.festive-word {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 30%, var(--tone-light) 44%, var(--tone) 72%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 0.18em color-mix(in srgb, var(--tone) 35%, transparent));
+}
+
+@keyframes festive-word-swing {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* Snowflakes either side of each section title. */
+.festive .section-title h1::before,
+.festive .section-title h1::after {
+  content: "\2744\FE0E";
+  display: inline-block;
+  margin: 0 0.45em;
+  font-size: 0.5em;
+  vertical-align: 0.3em;
+  color: var(--frost);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-word-bauble,
+  .festive-star,
+  .cta-scene__snow,
+  .festive-menu-night > .cta-scene__snow,
+  .festive-shimmer,
+  .festive .cta-button::before,
+  .festive .cta-button::after,
+  .festive .nav-close-btn::before,
+  .festive .nav-close-btn::after,
+  .festive .festive-btn::before,
+  .festive .festive-btn::after,
+  .festive #contact .contact-form-submit::before,
+  .festive #contact .contact-form-submit::after {
+    animation: none;
+  }
+}
+
+/* The 3D hat's canvas: a little larger than the drawn hat, so it has room to
+   wobble, and tilted the same way. */
+.festive-hat3d {
+  position: absolute;
+  left: -0.42em;
+  top: -0.78em;
+  width: 1.25em;
+  height: 1.05em;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.festive-hat3d canvas {
+  display: block;
+}
+
+/* The hat worn by the L of "Lennox Lewis" in the header. On screen the brim
+   lands about 70% of the way down the 3D view; these offsets pull it down over
+   the top of the L's stem, so the letter looks like it is wearing it. */
+.festive-hat-letter--logo .festive-hat3d {
+  left: -0.74em;
+  top: -0.78em;
+  width: 1.8em;
+  height: 1.65em;
+  transform: rotate(-12deg);
+}
+
+.festive-hat-letter--logo .festive-hat {
+  left: -0.3em;
+  top: -0.5em;
+  width: 1.25em;
+  transform: rotate(-12deg);
+}

@@ -8,7 +8,9 @@ import { TimelineContent } from "@/components/ui/timeline-animation";
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { isFestive, newYear } from "@/lib/season";
 import ContactChoices from "@/components/ContactChoices";
+import CtaWinterScene from "@/components/festive/CtaWinterScene";
 import { useDismiss } from "@/hooks/useDismiss";
 
 export type PricingTier = {
@@ -95,19 +97,38 @@ const TierCard = ({
   choicesId: string;
 }) => {
   const popular = Boolean(tier.recommended);
+  const festive = isFestive();
   const button = cn(
-    "block w-full cursor-pointer rounded-xl p-4 text-center text-lg font-semibold transition-[filter,transform] hover:brightness-110 active:scale-[0.99]",
-    popular
-      ? "bg-primary text-primary-foreground"
-      : "border border-white/10 bg-gradient-to-t from-neutral-900 to-neutral-700 text-white shadow-lg shadow-black/50"
+    "festive-btn block w-full cursor-pointer rounded-xl p-4 text-center text-lg font-semibold transition-[filter,transform] hover:brightness-110 active:scale-[0.99]",
+    festive
+      ? // In season: the red Christmas-card scene of the hero button (see "Festive
+        // pricing buttons" in index.css). The recommended tier gets the brighter red.
+        cn("festive-btn--card text-white", popular && "festive-btn--popular")
+      : popular
+        ? "bg-primary text-primary-foreground"
+        : "border border-white/10 bg-gradient-to-t from-neutral-900 to-neutral-700 text-white shadow-lg shadow-black/50"
   );
+  // The label sits above the scene; out of season it is just the text.
+  const label = (text: string) =>
+    festive ? (
+      <>
+        <CtaWinterScene variant="wide" />
+        <span className="festive-btn__label">{text}</span>
+      </>
+    ) : (
+      text
+    );
 
   return (
     <Card
       className={cn(
         "relative flex h-full flex-col justify-between rounded-xl pt-4",
         popular
-          ? "z-10 border-transparent bg-[#150e26] text-white ring-2 ring-primary lg:scale-105"
+          ? cn(
+              "z-10 border-transparent text-white ring-2 ring-primary lg:scale-105",
+              // In season the deep violet card turns a deep red to match.
+              festive ? "bg-[#1f0a0e]" : "bg-[#150e26]"
+            )
           : "border-none bg-transparent text-white shadow-none"
       )}
     >
@@ -153,7 +174,7 @@ const TierCard = ({
             className={button}
             onClick={() => track("pricing_view_project", { pricing_service: service, pricing_tier: tier.name })}
           >
-            View project
+            {label("View project")}
           </Link>
         ) : (
           <button
@@ -166,7 +187,7 @@ const TierCard = ({
               onToggle();
             }}
           >
-            Get started
+            {label(festive ? `Book a January ${newYear()} start` : "Get started")}
           </button>
         )}
       </CardFooter>

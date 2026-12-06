@@ -2,6 +2,7 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { isFestive } from "@/lib/season";
 
 export type QualityStage = "Design" | "Build" | "Test" | "Review";
 
@@ -27,12 +28,21 @@ interface QualityTrackerCardProps extends React.HTMLAttributes<HTMLDivElement> {
   };
 }
 
-const stageColors: Record<QualityStage, string> = {
-  Design: "bg-[#c4b5fd]",
-  Build: "bg-[#8b5cf6]",
-  Test: "bg-[#a78bfa]",
-  Review: "bg-[#6d28d9]",
-};
+// Light to deep shades of one hue: violet, or in the festive season the site's
+// Christmas red (same order, so each stage keeps its relative weight).
+const stageColors: Record<QualityStage, string> = isFestive()
+  ? {
+      Design: "bg-[#fca5a5]",
+      Build: "bg-[#d42a35]",
+      Test: "bg-[#f26b6b]",
+      Review: "bg-[#8c0c18]",
+    }
+  : {
+      Design: "bg-[#c4b5fd]",
+      Build: "bg-[#8b5cf6]",
+      Test: "bg-[#a78bfa]",
+      Review: "bg-[#6d28d9]",
+    };
 
 const STAGES = Object.keys(stageColors) as QualityStage[];
 

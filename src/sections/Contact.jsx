@@ -5,6 +5,8 @@ import { useLocation } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 
 import TitleHeader from "../components/TitleHeader";
+import { isFestive } from "../lib/season";
+import CtaWinterScene from "../components/festive/CtaWinterScene";
 import useInView from "../hooks/useInView";
 
 // The globe (three.js + textures) loads in its own chunk, only once the visitor nears it.
@@ -212,7 +214,9 @@ const Contact = () => {
   return (
     <section id="contact" className="flex-center section-padding">
       <div className="w-full h-full md:px-10 px-5">
-        <TitleHeader title="Get in Touch – Let’s Connect" />
+        <TitleHeader
+          title={isFestive() ? "Let’s Build Something for the New Year" : "Get in Touch – Let’s Connect"}
+        />
         <div className="grid-12-cols mt-16">
           <div className="lg:col-span-5 mt-8 lg:mt-12">
             <h2 className="contact-heading">
@@ -295,8 +299,26 @@ const Contact = () => {
                 />
               </div>
 
-              <button type="submit" disabled={loading} className="contact-form-submit">
-                {loading ? "Sending..." : isSubmitted ? "Message Sent" : "Send Message"}
+              <button
+                type="submit"
+                disabled={loading}
+                className={`contact-form-submit${isFestive() ? " contact-form-submit--festive" : ""}`}
+              >
+                {isFestive() ? (
+                  // In season: the red Christmas-card scene of the hero button.
+                  <>
+                    <CtaWinterScene variant="split" />
+                    <span className="festive-btn__label">
+                      {loading ? "Sending..." : isSubmitted ? "Message Sent" : "Send Message"}
+                    </span>
+                  </>
+                ) : loading ? (
+                  "Sending..."
+                ) : isSubmitted ? (
+                  "Message Sent"
+                ) : (
+                  "Send Message"
+                )}
               </button>
 
               {(isSubmitted || submitError) && (
@@ -311,7 +333,7 @@ const Contact = () => {
             </form>
           </div>
           <div className="lg:col-span-7 min-h-96">
-            <div ref={globeRef} className="w-full h-full rounded-3xl overflow-hidden">
+            <div ref={globeRef} className="relative w-full h-full rounded-3xl overflow-hidden">
               {globeRequested ? (
                 <GlobeBoundary>
                   <Suspense fallback={<div className={GLOBE_CLASS} />}>
@@ -325,6 +347,26 @@ const Contact = () => {
                 </GlobeBoundary>
               ) : (
                 <div className={GLOBE_CLASS} />
+              )}
+              {/* In season, Santa's sleighs fly the routes; the Santa and reindeer models are CC BY. */}
+              {isFestive() && !reduceMotion && (
+                <p className="absolute bottom-3 right-4 z-10 text-[11px] text-white/35 [&_a:hover]:text-white/70 [&_a]:transition-colors">
+                  <a href="https://sketchfab.com/3d-models/bc1abd353b614173af16f6a4a2b6ab1a" target="_blank" rel="noopener noreferrer">
+                    Santa Claus by DobleU
+                  </a>
+                  {" · "}
+                  <a
+                    href="https://sketchfab.com/3d-models/realistic-deer-76039b75cdc0492a80680c2404725496"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Realistic Deer by pighunt3r15
+                  </a>
+                  {" · "}
+                  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+                    CC BY
+                  </a>
+                </p>
               )}
             </div>
           </div>

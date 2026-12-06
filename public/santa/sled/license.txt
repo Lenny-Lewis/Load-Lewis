@@ -1,0 +1,8 @@
+Model Information:
+* title:	Holiday decorated Sled
+* source:	https://sketchfab.com/3d-models/holiday-decorated-sled-a83f93af9fed488f9f8509deb3656496
+* author:	assetfactory (https://sketchfab.com/assetfactory)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

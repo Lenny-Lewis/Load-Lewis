@@ -3,8 +3,9 @@ import { matchPath, useLocation } from "react-router-dom";
 import { articles } from "../data/articles";
 import { caseStudies } from "../data/caseStudies";
 import { companyProfiles } from "../data/companyProfiles";
+import { isFestive } from "../lib/season";
 
-const NAME = "Lennox";
+const NAME = isFestive() ? "Lennox 🎄" : "Lennox";
 
 const sectionTitle = (section) => `${NAME} | ${section}`;
 
@@ -16,7 +17,7 @@ const PAGE_TITLES = {
 
 // Homepage sections, by element id. Sections without an entry keep the previous title.
 const HOME_SECTIONS = {
-  hero: NAME,
+  hero: isFestive() ? `${NAME} | Happy Holidays` : NAME,
   work: sectionTitle("Work"),
   services: sectionTitle("Services"),
   experience: sectionTitle("Career"),

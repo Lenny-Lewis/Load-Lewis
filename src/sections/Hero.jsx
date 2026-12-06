@@ -1,12 +1,19 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useRef } from "react";
+import { lazy, Suspense, useRef } from "react";
 
 import AnimatedCounter from "../components/AnimatedCounter";
 import Button from "../components/Button";
 import SplineRobotCard from "../components/SplineRobotCard";
 import { words } from "../constants";
 import { usePageRevealed } from "../hooks/usePageRevealed";
+import { isFestive } from "../lib/season";
+
+// Festive extras load in their own chunk, and only during the season.
+const Snowfall = isFestive() ? lazy(() => import("../components/festive/Snowfall")) : null;
+
+// Colours the rolling words cycle through in season (styled in index.css).
+const FESTIVE_TONES = ["red", "green", "gold", "frost"];
 
 const Hero = () => {
   const heroRef = useRef(null);
@@ -32,34 +39,68 @@ const Hero = () => {
     <section
       id="hero"
       ref={heroRef}
-      className="relative flex flex-col overflow-hidden bg-black pt-16 md:pt-20 lg:pt-20"
+      className="relative flex flex-col overflow-hidden bg-black pt-16 md:pt-20 lg:pt-8"
     >
+      {Snowfall && (
+        <Suspense fallback={null}>
+          <Snowfall className="z-0" />
+        </Suspense>
+      )}
+
       <div className="hero-reveal relative z-10 grid lg:grid-cols-[0.85fr_1.15fr] xl:grid-cols-[0.8fr_1.2fr] min-h-[85vh] lg:min-h-screen items-stretch">
-        <header className="relative flex items-start justify-start self-start px-6 pt-4 sm:px-10 sm:pt-6 lg:px-12 lg:pt-4 lg:-translate-y-6 xl:pt-6 lg:pb-0 lg:pl-12 xl:pl-16">
+        <header className="relative flex items-start justify-start self-start px-6 pt-4 sm:px-10 sm:pt-6 lg:px-12 lg:pt-4 lg:-translate-y-6 xl:pt-2 lg:pb-0 lg:pl-12 xl:pl-16">
           <div className="hero-copy max-w-[25rem] lg:max-w-[34rem] xl:max-w-[42rem] 2xl:max-w-[48rem]">
             <div className="hero-text">
               <h1>
                 Shaping
                 <span className="slide">
                   <span className="wrapper">
-                    {words.map((word, index) => (
-                      <span
-                        key={index}
-                        className="flex items-center md:gap-3 gap-1 pb-2"
-                      >
-                        <img
-                          src={word.imgPath}
-                          alt="person"
-                          className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full bg-white-50"
-                        />
-                        <span>{word.text}</span>
-                      </span>
-                    ))}
+                    {words.map((word, index) =>
+                      isFestive() ? (
+                        // In season each word is a bauble and a snow-capped word,
+                        // cycling through red, green, gold and frost.
+                        <span
+                          key={index}
+                          className="flex items-center md:gap-3 gap-1 pb-2"
+                          data-tone={FESTIVE_TONES[index % FESTIVE_TONES.length]}
+                        >
+                          <span className="festive-word-bauble">
+                            <img
+                              src={word.imgPath}
+                              alt=""
+                              className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full"
+                            />
+                          </span>
+                          <span className="festive-word">{word.text}</span>
+                        </span>
+                      ) : (
+                        <span
+                          key={index}
+                          className="flex items-center md:gap-3 gap-1 pb-2"
+                        >
+                          <img
+                            src={word.imgPath}
+                            alt="person"
+                            className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full bg-white-50"
+                          />
+                          <span>{word.text}</span>
+                        </span>
+                      )
+                    )}
                   </span>
                 </span>
               </h1>
               <h1>into Real Projects</h1>
-              <h1>that Deliver Results</h1>
+              <h1>
+                {isFestive() ? (
+                  <>
+                    {"that Deliver\u00A0"}
+                    <span className="festive-shimmer">Results</span>
+                  </>
+                ) : (
+                  "that Deliver Results"
+                )}
+              </h1>
             </div>
 
             <p className="hero-description max-w-[24rem] text-white/70">

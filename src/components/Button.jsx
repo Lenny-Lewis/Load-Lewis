@@ -1,3 +1,6 @@
+import { isFestive } from "../lib/season";
+import CtaWinterScene from "./festive/CtaWinterScene";
+
 /**
  * A reusable CTA button component.
  * When clicked, it scrolls smoothly to the section with ID "counter",
@@ -31,6 +34,7 @@ const Button = ({ text, className, id }) => {
     >
       <div className="cta-button group">
         <div className="bg-circle" />
+        {isFestive() && <CtaWinterScene />}
         <p className="text">{text}</p>
         <div className="arrow-wrapper">
           <img src="/images/ui/arrow-down.svg" alt="arrow" />

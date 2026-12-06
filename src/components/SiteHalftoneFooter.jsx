@@ -3,6 +3,25 @@ import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 import SignatureDraw from "@/components/ui/SignatureDraw";
 import { socialImgs } from "../constants";
 import { track } from "../lib/analytics";
+import { lazy, Suspense } from "react";
+import { useMediaQuery } from "react-responsive";
+import { isFestive } from "../lib/season";
+
+// In season (desktop), the original robot stands on the wordmark's "e"
+// (see festive/FooterFestive). Its own chunk.
+const FooterFestive = isFestive() ? lazy(() => import("./festive/FooterFestive")) : null;
+
+// The dots warm to purple when pushed by the pointer; in season, Christmas red.
+const FOOTER_PALETTE = {
+  background: "#000000",
+  ink: "#e9e4da",
+  warm: isFestive() ? "#d42a35" : "#8b5cf6",
+};
+
+// The wordmark's type, shared with FooterFestive so it can find the letters.
+const WORDMARK = "lennox";
+const WORDMARK_FONT = '"Archivo", "Helvetica Neue", Arial, sans-serif';
+const WORDMARK_WEIGHT = 800;
 
 /**
  * The site's halftone footer, shared by every page that has a footer so they
@@ -54,6 +73,7 @@ const SignOff = () => (
 );
 
 const SiteHalftoneFooter = () => {
+  const isDesktop = useMediaQuery({ query: "(min-width: 769px)" });
   const navigate = useNavigate();
 
   const onClickCapture = (event) => {
@@ -75,19 +95,24 @@ const SiteHalftoneFooter = () => {
   };
 
   return (
-    <div className="w-full" onClickCapture={onClickCapture}>
+    <div className="relative w-full" onClickCapture={onClickCapture}>
       <HalftoneWordmarkFooter
-        wordmark="lennox"
+        wordmark={WORDMARK}
         label="Lennox Lewis"
         meta="Nairobi, Kenya"
         brandExtra={<SignOff />}
         columns={columns}
         rulePosition="top"
-        palette={{ background: "#000000", ink: "#e9e4da", warm: "#8b5cf6" }}
-        fontFamily='"Archivo", "Helvetica Neue", Arial, sans-serif'
-        fontWeight={800}
+        palette={FOOTER_PALETTE}
+        fontFamily={WORDMARK_FONT}
+        fontWeight={WORDMARK_WEIGHT}
         height="clamp(540px, 52vw, 640px)"
       />
+      {FooterFestive && isDesktop && (
+        <Suspense fallback={null}>
+          <FooterFestive wordmark={WORDMARK} fontFamily={WORDMARK_FONT} fontWeight={WORDMARK_WEIGHT} />
+        </Suspense>
+      )}
     </div>
   );
 };

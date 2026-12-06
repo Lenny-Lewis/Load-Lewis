@@ -1,7 +1,33 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
+
+import { isFestive } from "@/lib/season";
+import MenuButtonDecor from "@/components/festive/MenuButtonDecor";
+import CtaWinterScene from "@/components/festive/CtaWinterScene";
+import SantaHat from "@/components/festive/SantaHat";
+
+// In season, a 3D Christmas hat is worn by the first letter of the brand name.
+const Hat3D = isFestive() ? lazy(() => import("@/components/festive/Hat3D")) : null;
+
+const BrandName = ({ name }: { name: string }) =>
+  Hat3D ? (
+    <>
+      <span className="festive-hat-letter festive-hat-letter--logo">
+        {name.charAt(0)}
+        <Suspense fallback={<SantaHat />}>
+          <Hat3D />
+        </Suspense>
+      </span>
+      {name.slice(1)}
+    </>
+  ) : (
+    <>{name}</>
+  );
+
+// In season, light snow falls through the header too (loaded in its own chunk).
+const Snowfall = isFestive() ? lazy(() => import("@/components/festive/Snowfall")) : null;
 
 // Register GSAP Plugins safely
 if (typeof window !== "undefined") {
@@ -242,15 +268,20 @@ export function Component({
     <div ref={containerRef} className="sterling-gate-nav">
       <div className="site-header-wrapper">
         <header className={`header${isPastHero ? " is--glass" : ""}`}>
+          {Snowfall && (
+            <Suspense fallback={null}>
+              <Snowfall desktopCount={18} mobileCount={8} className="z-[-1]" />
+            </Suspense>
+          )}
           <div className="container is--full">
             <nav className="nav-row" aria-label="Main Navigation">
               {brandHref?.startsWith("/") ? (
                 <Link to={brandHref} aria-label={brandName || "home"} className="nav-logo-row w-inline-block" onClick={closeMenu}>
-                  {brandName && <span className="nav-logo-text">{brandName}</span>}
+                  {brandName && <span className="nav-logo-text"><BrandName name={brandName} /></span>}
                 </Link>
               ) : (
                 <a href={brandHref || "#"} aria-label={brandName || "home"} className="nav-logo-row w-inline-block" onClick={closeMenu}>
-                  {brandName && <span className="nav-logo-text">{brandName}</span>}
+                  {brandName && <span className="nav-logo-text"><BrandName name={brandName} /></span>}
                 </a>
               )}
               <div className="nav-row__right">
@@ -263,6 +294,7 @@ export function Component({
                   aria-expanded={isMenuOpen}
                   style={{ pointerEvents: "auto" }}
                 >
+                  {isFestive() && <MenuButtonDecor />}
                   <div className="menu-button-text">
                     <p className="p-large">Menu</p>
                     <p className="p-large">Close</p>
@@ -324,7 +356,19 @@ export function Component({
             <div className="menu-bg">
               <div className="backdrop-layer first"></div>
               <div className="backdrop-layer second"></div>
-              <div className="backdrop-layer"></div>
+              <div className="backdrop-layer">
+                {/* In season the panel is a winter night: snow falling, and pines
+                    and a reindeer along the bottom. Inside the last panel so it
+                    slides in with it. */}
+                {isFestive() && (
+                  <div className="festive-menu-night" aria-hidden="true">
+                    <span className="cta-scene__snow" />
+                    <div className="festive-menu-scene">
+                      <CtaWinterScene variant="split" />
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Abstract shapes container */}
               <div className="ambient-background-shapes" aria-hidden="true">

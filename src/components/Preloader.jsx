@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { isFestive } from "../lib/season";
+import { HERO_MODEL } from "./festive/heroModel";
 
 const GLYPHS = "!@#$%&+=qertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM\\/{}][-_()<>?";
 
@@ -42,9 +44,32 @@ const MIN_LOGO_MS = 1200;
 const MAX_WAIT_MS = 2500;
 const OVERLAY_FADE_MS = 900;
 
-const SPLINE_ASSETS = [
-  "https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode",
-];
+// Fetched early so the hero's 3D is ready sooner. In season the Santa model
+// stands in for the robot (see SplineRobotCard).
+const SPLINE_ASSETS = isFestive()
+  ? [HERO_MODEL.url]
+  : ["https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"];
+
+// A six-armed snowflake as one SVG path: each arm has a small V near its tip.
+const snowflakePath = (cx, cy, r) => {
+  const pt = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  let d = "";
+  for (let k = 0; k < 6; k += 1) {
+    const a = (Math.PI / 3) * k - Math.PI / 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const bx = cx + ux * r * 0.62;
+    const by = cy + uy * r * 0.62;
+    const len = r * 0.32;
+    const left = a - Math.PI / 4;
+    const right = a + Math.PI / 4;
+    d += `M${pt(cx, cy)}L${pt(cx + ux * r, cy + uy * r)}`;
+    d += `M${pt(bx + Math.cos(left) * len, by + Math.sin(left) * len)}L${pt(bx, by)}L${pt(bx + Math.cos(right) * len, by + Math.sin(right) * len)}`;
+  }
+  return d;
+};
+
+const SNOWFLAKES = [snowflakePath(15, 16, 15), snowflakePath(39, 16, 11)];
 
 const ScrambleLines = ({ lines, className }) => (
   <div className={className} data-scramble-block aria-hidden="true">
@@ -246,8 +271,17 @@ const Preloader = ({ onComplete, waitForScenes = true, quick = false }) => {
             <path d="M13 11.5V28H26.5" stroke="currentColor" strokeWidth="1.5" />
           </svg>
           <svg data-logo-piece className="loader-wordmark__stars" viewBox="0 0 49 32" fill="none" aria-hidden="true">
-            <path d="M15 1V31M0 16H30M4.5 5.5L25.5 26.5M25.5 5.5L4.5 26.5" stroke="currentColor" strokeWidth="1.3" />
-            <path d="M39 5V27M28 16H49M31.5 8.5L46.5 23.5M46.5 8.5L31.5 23.5" stroke="currentColor" strokeWidth="1.2" />
+            {isFestive() ? (
+              <>
+                <path d={SNOWFLAKES[0]} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={SNOWFLAKES[1]} stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </>
+            ) : (
+              <>
+                <path d="M15 1V31M0 16H30M4.5 5.5L25.5 26.5M25.5 5.5L4.5 26.5" stroke="currentColor" strokeWidth="1.3" />
+                <path d="M39 5V27M28 16H49M31.5 8.5L46.5 23.5M46.5 8.5L31.5 23.5" stroke="currentColor" strokeWidth="1.2" />
+              </>
+            )}
           </svg>
           <span className="loader-wordmark__name">
             {Array.from(LOGO_NAME).map((char, i) =>
