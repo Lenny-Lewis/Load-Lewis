@@ -2514,6 +2514,52 @@ section {
   60%, 100% { background-position: 0% 0; }
 }
 
+/* Footer: the Santa hat that drops onto the "o" (festive/FooterHat), and the
+   short message that fades in once it lands. */
+.footer-hat .shl-hit {
+  pointer-events: auto;
+}
+
+.footer-hat-message {
+  position: absolute;
+  right: clamp(20px, 3.4vw, 44px);
+  max-width: min(22rem, 70vw);
+  text-align: right;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer-hat-message.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.footer-hat-title {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 2.8vw, 44px);
+  line-height: 1.05;
+  color: #f8f4ec;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--warm-light, #fbbf24) 35%, transparent);
+}
+
+.footer-hat-text {
+  margin: 0.35em 0 0;
+  font-size: clamp(11.5px, 0.95vw, 14px);
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-hat-message {
+    transition: none;
+    transform: none;
+  }
+}
+
 /* The hero's rolling words in season: each icon hangs as a glossy bauble with
    a gold cap, and each word is coloured with "snow" settled along its top. The
    tone comes from data-tone on the word's row. */

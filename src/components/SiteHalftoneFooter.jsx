@@ -10,6 +10,9 @@ import { isFestive } from "../lib/season";
 // In season (desktop), the original robot stands on the wordmark's "e"
 // (see festive/FooterFestive). Its own chunk.
 const FooterFestive = isFestive() ? lazy(() => import("./festive/FooterFestive")) : null;
+// In season (every screen), a Santa hat drops onto the wordmark's "o" when the
+// footer comes into view (see festive/FooterHat). Its own chunk.
+const FooterHat = isFestive() ? lazy(() => import("./festive/FooterHat")) : null;
 
 // The dots warm to purple when pushed by the pointer; in season, Christmas red.
 const FOOTER_PALETTE = {
@@ -108,6 +111,11 @@ const SiteHalftoneFooter = () => {
         fontWeight={WORDMARK_WEIGHT}
         height="clamp(540px, 52vw, 640px)"
       />
+      {FooterHat && (
+        <Suspense fallback={null}>
+          <FooterHat wordmark={WORDMARK} fontFamily={WORDMARK_FONT} fontWeight={WORDMARK_WEIGHT} />
+        </Suspense>
+      )}
       {FooterFestive && isDesktop && (
         <Suspense fallback={null}>
           <FooterFestive wordmark={WORDMARK} fontFamily={WORDMARK_FONT} fontWeight={WORDMARK_WEIGHT} />

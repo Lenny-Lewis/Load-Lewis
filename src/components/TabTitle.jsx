@@ -5,7 +5,9 @@ import { caseStudies } from "../data/caseStudies";
 import { companyProfiles } from "../data/companyProfiles";
 import { isFestive } from "../lib/season";
 
-const NAME = isFestive() ? "Lennox 🎄" : "Lennox";
+// In season, a snowflake. U+FE0E asks for its plain text form, so it matches
+// the title text rather than showing as a coloured emoji.
+const NAME = isFestive() ? "Lennox \u2744\uFE0E" : "Lennox";
 
 const sectionTitle = (section) => `${NAME} | ${section}`;
 

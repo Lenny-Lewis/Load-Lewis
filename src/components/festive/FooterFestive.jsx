@@ -5,7 +5,7 @@ import { Box3, Matrix4, Vector3 } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 import useInView from "../../hooks/useInView";
-import { hwfFitSize } from "../ui/halftone-wordmark-footer";
+import { measureWordmark } from "./wordmarkLayout";
 
 /*
  * Christmas on the footer: the Xmas Treeman, the robot the hero had before
@@ -35,37 +35,6 @@ const SINK = 3;
 const TILT = 0.12;
 
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-
-/**
- * Where the wordmark's letters fall, in px from the footer's top-left. Mirrors
- * the layout in halftone-wordmark-footer.tsx (fit to 102% of the width,
- * centred, baseline pushed down by `crop` of the cap height).
- */
-function measureWordmark({ width, height, wordmark, fontFamily, fontWeight, crop }) {
-  const canvas = document.createElement("canvas");
-  const m = canvas.getContext("2d");
-  if (!m) return null;
-  m.font = `${fontWeight} 100px ${fontFamily}`;
-  const fit = hwfFitSize(m.measureText(wordmark).width, width * 1.02);
-  m.font = `${fontWeight} ${fit}px ${fontFamily}`;
-  const word = m.measureText(wordmark);
-  const cap = word.actualBoundingBoxAscent || fit * 0.72;
-  const x0 = (width - word.width) / 2;
-  const baseline = height + cap * crop;
-  const advance = (text) => m.measureText(text).width;
-
-  // Each letter's left and right edge (by advance).
-  const letters = [...wordmark].map((_, i) => {
-    const left = x0 + advance(wordmark.slice(0, i));
-    const right = x0 + advance(wordmark.slice(0, i + 1));
-    return { left, right, center: (left + right) / 2 };
-  });
-  return {
-    letters,
-    // The x-height line the lowercase letters share (taken from "n").
-    xTop: baseline - m.measureText("n").actualBoundingBoxAscent,
-  };
-}
 
 // px (from the top-left) to world units for the centred orthographic camera.
 const toWorld = (size, x, y) => [x - size.width / 2, size.height / 2 - y];
