@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="base.css"><style>
+body { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.glow { position:absolute; inset:0; background:
+  radial-gradient(ellipse 520px 340px at 50% 58%, rgba(139,92,246,.28), transparent 70%),
+  radial-gradient(ellipse 900px 500px at 50% 120%, rgba(99,102,241,.18), transparent 70%); }
+.grid { position:absolute; inset:0;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:60px 60px;
+  -webkit-mask-image: radial-gradient(ellipse 600px 380px at 50% 50%, #000 30%, transparent 80%); }
+.content { position:relative; display:flex; flex-direction:column; align-items:center; }
+.logo { width:120px; height:120px; margin-bottom:8px; }
+.name { font-size:132px; letter-spacing:.5px; }
+.role { margin-top:22px; font-size:44px; line-height:1.1; color:#e5e5e5; }
+.url { margin-top:34px; font-size:22px; font-weight:500; letter-spacing:3px; color:#9ca3af; }
+</style></head><body>
+<div class="glow"></div><div class="grid"></div>
+<div class="content">
+  <img class="logo" src="../../../public/images/branding/DevLogo.jpeg">
+  <h1 class="display name">Lennox Lewis</h1>
+  <p class="serif role"><em class="accent">ML Engineer</em> &amp; Full Stack Developer</p>
+  <p class="url">lennoxlewis.co.ke</p>
+</div>
+</body></html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  Renders public/desktop_pc/scene.glb on a transparent background for the OG card.
+  Needs an HTTP server at the project root (ES modules don't load over file://):
+    python3 -m http.server 8765 --bind 127.0.0.1
+    google-chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars \
+      --default-background-color=00000000 --window-size=1100,1100 --virtual-time-budget=15000 \
+      --screenshot=pc.png "http://127.0.0.1:8765/marketing/og-card/variants/render-pc.html"
+-->
+<html><head><meta charset="UTF-8">
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{
+  "three":"/node_modules/three/build/three.module.js",
+  "three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-4, 6, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.4); rim.position.set(5, 3, -4); scene.add(rim);
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const gltf = await loader.loadAsync("/public/desktop_pc/scene.glb");
+const model = gltf.scene;
+model.rotation.set(-0.01, -0.2, -0.1);             // same pose as the site's hero
+const box = new THREE.Box3().setFromObject(model);
+const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+model.position.sub(center);
+scene.add(model);
+
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 1000);
+const dist = Math.max(size.x, size.y, size.z) * 1.5;
+camera.position.set(dist * 0.42, dist * 0.2, dist * 0.88);
+camera.lookAt(0, 0, 0);
+renderer.render(scene, camera);
+document.title = "done";
+</script>
+</body></html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  SOURCE for public/og-image.jpg (the live social preview card).
+  Re-render from the project root:
+    google-chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 \
+      --virtual-time-budget=6000 --screenshot="$PWD/og.png" "file://$PWD/marketing/og-card/variants/e-poster.html"
+    magick og.png -strip -sampling-factor 4:2:0 -interlace JPEG -quality 84 public/og-image.jpg && rm og.png
+  Option E: editorial poster. Paper, ink black + crimson, torn edge, bitmap-dithered render.
+  Dithered asset (assets/rock-dither.png) was made from the Lithos case-study hero with:
+    magick public/images/case-studies/lithos/hero.webp -crop 1720x660+0+440 +repage -colorspace Gray \
+      -level 3%,52% -resize 600x -ordered-dither o8x8 -sample 200% +level-colors "#1a0507","#d0141f" rock-dither.png
+-->
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="base.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&display=block" rel="stylesheet">
+<style>
+  :root { --paper:#ebe6dc; --ink:#141213; --red:#c1121f; --cream:#f3efe6; }
+  body { background: var(--paper); color: var(--ink); }
+  .sans { font-family: "Archivo", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; }
+  .paper-tex { position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      radial-gradient(ellipse 400px 200px at 15% 20%, rgba(120,100,70,.10), transparent 70%),
+      radial-gradient(ellipse 500px 260px at 85% 35%, rgba(120,100,70,.08), transparent 70%),
+      radial-gradient(ellipse 300px 160px at 60% 10%, rgba(255,255,255,.35), transparent 70%); }
+  .speck { position:absolute; inset:0; z-index:1; opacity:.5; mix-blend-mode:multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .14  0 0 0 -2.2 1.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .tagline { position:absolute; top:24px; left:0; right:0; z-index:5; text-align:center; font-size:13px; line-height:1.35; letter-spacing:.6px; }
+
+  .name { position:absolute; top:44px; left:0; right:0; z-index:4; text-align:center;
+    font-family:"Instrument Serif", Georgia, serif; font-size:212px; line-height:1; letter-spacing:-3px; white-space:nowrap; }
+  .name .r { color: var(--red); }
+
+  .spark { position:absolute; z-index:6; }
+  .spark svg { display:block; }
+
+  .mid-l { position:absolute; left:56px; top:268px; z-index:5; }
+  .mid-l .big { color:var(--red); font-size:30px; line-height:.98; }
+  .mid-l .small { font-size:12px; margin-top:8px; letter-spacing:.6px; font-weight:600; }
+  .mid-r { position:absolute; right:56px; top:278px; z-index:5; text-align:right; }
+  .mid-r .small { font-size:12px; font-weight:600; letter-spacing:.6px; }
+  .mid-r .big { color:var(--red); font-size:30px; line-height:.98; margin-top:2px; }
+  .mid-r .handle { font-size:12px; font-weight:600; margin-top:6px; letter-spacing:.6px; }
+
+  .fiber, .band { position:absolute; left:0; right:0; top:330px; bottom:0; }
+  .fiber { z-index:2; background: var(--cream); }
+  .band { z-index:3; background:#1a0507 url("assets/rock-dither.png") center 30% / cover; image-rendering: pixelated; }
+  .band::after { content:""; position:absolute; inset:0; background: linear-gradient(to bottom, transparent 40%, rgba(10,2,3,.75)); }
+
+  .foot-l { position:absolute; left:52px; bottom:18px; z-index:6; color:var(--cream);
+    font-family:"Instrument Serif", Georgia, serif; font-size:150px; line-height:.8; letter-spacing:-2px; }
+  .foot-r { position:absolute; right:56px; bottom:34px; z-index:6; color:var(--cream); text-align:right; }
+  .foot-r .big { font-size:30px; line-height:1; display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+  .foot-r .small { font-size:15px; font-weight:600; letter-spacing:1px; margin-top:6px; opacity:.85; text-transform:none; }
+
+  .pc { position:absolute; z-index:5; width:540px; left:420px; top:196px; image-rendering:pixelated;
+    filter: drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
+  .credit { position:absolute; left:0; right:0; bottom:6px; z-index:7; text-align:center; font-size:9px; color:var(--cream); opacity:.5; font-family:"Inter",sans-serif; letter-spacing:.3px; }
+  .grain { opacity:.22; mix-blend-mode:multiply; }
+</style></head><body>
+<div class="paper-tex"></div><div class="speck"></div>
+
+<div class="tagline sans">Models that learn. Interfaces that feel.<br>Products shipped end to end.</div>
+
+<div class="name"><span>LENNOX</span> <span class="r">LEWIS</span></div>
+
+<div class="mid-l sans">
+  <div class="big">ML Engineer &amp;<br>Full Stack Dev</div>
+  <div class="small">Web · Mobile · AI / ML</div>
+</div>
+
+<div class="fiber" id="fiber"></div>
+<div class="band" id="band"></div>
+
+<!-- bitmap-halftone render of the site's 3D desk setup (public/desktop_pc/scene.glb via render-pc.html) -->
+<img class="pc" src="assets/pc-dither.png" alt="">
+
+<div class="foot-l">Portfolio</div>
+<div class="foot-r sans">
+  <div class="big">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 17L17 7M9 7h8v8"/></svg>
+    View the work
+  </div>
+  <div class="small">lennoxlewis.co.ke · @thatboylewis</div>
+</div>
+
+<!-- four-point sparkles -->
+<div class="spark" style="left:110px;top:30px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 0C12.6 8 16 11.4 24 12 16 12.6 12.6 16 12 24 11.4 16 8 12.6 0 12 8 11.4 11.4 8 12 0Z" fill="#141213"/></svg></div>
+<div class="spark" style="right:110px;top:30px"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 0C12.6 8 16 11.4 24 12 16 12.6 12.6 16 12 24 11.4 16 8 12.6 0 12 8 11.4 11.4 8 12 0Z" fill="#141213"/></svg></div>
+<div class="spark" style="right:90px;top:272px"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 0C12.6 8 16 11.4 24 12 16 12.6 12.6 16 12 24 11.4 16 8 12.6 0 12 8 11.4 11.4 8 12 0Z" fill="#c1121f"/></svg></div>
+<div class="spark" style="left:330px;top:400px"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 0C12.6 8 16 11.4 24 12 16 12.6 12.6 16 12 24 11.4 16 8 12.6 0 12 8 11.4 11.4 8 12 0Z" fill="#f3efe6"/></svg></div>
+
+<div class="credit">3D model: “Gaming Desktop PC” by Yolala1232 (Sketchfab), CC BY 4.0</div>
+<div class="grain"></div>
+
+<script>
+  // Deterministic torn-paper edge: a sloping jagged line with small and large jitter.
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const W = 1200, H = 300, pts = [];
+  for (let x = 0; x <= W; x += 6 + rnd() * 10) {
+    const base = 26 - (x / W) * 22 + Math.sin(x / 140) * 9;
+    pts.push([x, base + (rnd() - .5) * 9 + (rnd() < .08 ? rnd() * 10 : 0)]);
+  }
+  pts.push([W, pts[pts.length - 1][1]]);
+  const poly = (dy) => 'polygon(' + pts.map(([x, y]) => `${x}px ${Math.max(0, y + dy)}px`).join(',') + `,${W}px 100%,0px 100%)`;
+  document.getElementById('band').style.clipPath = poly(0);
+  // the cream fibre rim sits a few px higher with its own jitter
+  document.getElementById('fiber').style.clipPath = 'polygon(' + pts.map(([x, y]) => `${x}px ${y - 4 - rnd() * 4}px`).join(',') + `,${W}px 100%,0px 100%)`;
+</script>
+</body></html>

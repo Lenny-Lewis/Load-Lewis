@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="base.css"><style>
+body { background:#0a0a0b; }
+.frame { position:absolute; inset:36px 48px; display:flex; flex-direction:column; }
+.row { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#a1a1aa; }
+.row img { width:56px; height:56px; margin:-14px -10px -14px -14px; }
+.row .l { display:flex; align-items:center; gap:14px; color:#fff; }
+.rule { height:1px; background:rgba(255,255,255,.14); margin:22px 0 26px; }
+.strip { display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; height:236px; }
+.strip div { border-radius:8px; overflow:hidden; position:relative; }
+.strip img { width:100%; height:100%; object-fit:cover; filter: saturate(.9); }
+.strip div::after { content:""; position:absolute; inset:0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); border-radius:8px; }
+.bottom { margin-top:auto; display:flex; align-items:flex-end; justify-content:space-between; }
+.name { font-size:178px; letter-spacing:-1px; margin-bottom:-14px; }
+.role { text-align:right; font-size:40px; line-height:1.02; color:#e5e5e5; padding-bottom:8px; }
+.role em { color:#b9a3fb; }
+.glow { position:absolute; left:-100px; bottom:-260px; width:900px; height:500px; background: radial-gradient(closest-side, rgba(139,92,246,.35), transparent); }
+</style></head><body>
+<div class="glow"></div>
+<div class="frame">
+  <div class="row mono"><div class="l"><img class="logo" src="../../../public/images/branding/DevLogo.jpeg">Selected Work</div><span>Web · Mobile · AI/ML</span><span>Based in Kenya</span><span>lennoxlewis.co.ke ↗</span></div>
+  <div class="rule"></div>
+  <div class="strip">
+    <div><img src="../../../public/images/case-studies/lithos/hero.webp"></div>
+    <div><img src="../../../public/images/case-studies/fizz/hero.webp"></div>
+    <div><img src="../../../public/images/case-studies/ageincy/hero.webp"></div>
+    <div><img src="../../../public/images/case-studies/recueil/hero.webp"></div>
+    <div><img src="../../../public/images/case-studies/mojito/hero.webp"></div>
+  </div>
+  <div class="bottom">
+    <div class="display name">Lennox Lewis</div>
+    <div class="serif role"><em>ML Engineer</em><br>&amp; Full Stack Dev</div>
+  </div>
+</div>
+<div class="grain"></div>
+</body></html>
