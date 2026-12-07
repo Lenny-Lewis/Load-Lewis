@@ -13,7 +13,8 @@ import {
 
 // three.js and the model load in their own chunk, after the page has painted.
 const ComputersCanvas = lazy(() => import("./Computers"));
-// In season, desktop shows a Santa instead of the robot (its own chunk too).
+// In season, Santa stands in for the robot on desktop and for the computers on
+// mobile (its own chunk too).
 const SantaCanvas = isFestive() ? lazy(() => import("./festive/SantaCanvas")) : null;
 
 // Run once the browser is idle, so the 3D never competes with the first paint.
@@ -57,9 +58,9 @@ const SplineRobotCard = ({ scene }) => {
   // scroll-out made it download and render again every time it came back.
   const [hasEnteredView, setHasEnteredView] = useState(false);
   const [isIdle, setIsIdle] = useState(false);
-  // If the Santa model can't load, fall back to the robot.
+  // If the Santa model can't load, fall back to the robot (or computers on mobile).
   const [santaFailed, setSantaFailed] = useState(false);
-  const showSanta = Boolean(SantaCanvas) && !isMobile && !santaFailed;
+  const showSanta = Boolean(SantaCanvas) && !santaFailed;
 
   useEffect(() => whenIdle(() => setIsIdle(true)), []);
 
@@ -73,15 +74,16 @@ const SplineRobotCard = ({ scene }) => {
   }, []);
 
   // For mobile devices, dispatch ready event once canvas is mounted
+  // (Santa announces itself once its model has loaded).
   useEffect(() => {
-    if (isMobile) {
+    if (isMobile && !showSanta) {
       const timer = window.setTimeout(() => {
         window.__HERO_3D_READY__ = true;
         window.dispatchEvent(new CustomEvent("hero-3d-ready"));
       }, 500);
       return () => window.clearTimeout(timer);
     }
-  }, [isMobile]);
+  }, [isMobile, showSanta]);
 
   // Already loaded on an earlier visit to this page: show it straight away.
   const shouldLoadScene =
@@ -99,7 +101,17 @@ const SplineRobotCard = ({ scene }) => {
 
   return (
     <div ref={elementRef} className="relative h-full w-full min-h-[480px] lg:min-h-full [clip-path:inset(-100vh_0_0_0)] bg-black flex items-center justify-center">
-      {isMobile ? (
+      {isMobile && showSanta ? (
+        <div className="h-full min-h-[360px] w-full" style={{ touchAction: "pan-y" }}>
+          {isIdle && (isInView || hasEnteredView) ? (
+            <Suspense fallback={<MobileLoadingState />}>
+              <SantaCanvas active={isInView} onError={() => setSantaFailed(true)} />
+            </Suspense>
+          ) : (
+            <MobileLoadingState />
+          )}
+        </div>
+      ) : isMobile ? (
         <div className="h-full min-h-[360px] w-full" style={{ touchAction: "pan-y" }}>
           {isIdle ? (
             <Suspense fallback={<MobileLoadingState />}>
