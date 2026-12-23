@@ -48,10 +48,11 @@ const Hero = () => {
       )}
 
       <div className="hero-reveal relative z-10 grid lg:grid-cols-[0.85fr_1.15fr] xl:grid-cols-[0.8fr_1.2fr] min-h-[85vh] lg:min-h-screen items-stretch">
-        <header className="relative flex items-start justify-start self-start px-6 pt-4 sm:px-10 sm:pt-6 lg:px-12 lg:pt-4 lg:-translate-y-6 xl:pt-2 lg:pb-0 lg:pl-12 xl:pl-16">
-          <div className="hero-copy max-w-[25rem] lg:max-w-[34rem] xl:max-w-[42rem] 2xl:max-w-[48rem]">
+        <header className="relative min-w-0 flex items-start justify-start self-start px-6 pt-4 sm:px-10 sm:pt-6 lg:px-12 lg:pt-4 lg:-translate-y-6 xl:pt-2 lg:pb-0 lg:pl-12 xl:pl-16">
+          <div className="hero-copy min-w-0 max-w-[25rem] lg:max-w-[34rem] xl:max-w-[42rem] 2xl:max-w-[48rem]">
             <div className="hero-text">
-              <h1>
+              {/* The rolling word always stays beside "Shaping", on the same baseline. */}
+              <h1 className="flex-nowrap whitespace-nowrap">
                 Shaping
                 <span className="slide">
                   <span className="wrapper">
@@ -71,7 +72,7 @@ const Hero = () => {
                               className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full"
                             />
                           </span>
-                          <span className="festive-word">{word.text}</span>
+                          <span className="festive-word self-baseline">{word.text}</span>
                         </span>
                       ) : (
                         <span
@@ -83,7 +84,7 @@ const Hero = () => {
                             alt="person"
                             className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full bg-white-50"
                           />
-                          <span>{word.text}</span>
+                          <span className="self-baseline">{word.text}</span>
                         </span>
                       )
                     )}

@@ -20,10 +20,20 @@ const TOP_MARGIN = 0.04; // gap above the head, as a share of the frame's height
 // (a share of the frame's height) below the frame's top edge.
 const lookY = (top) => HEIGHT + VIEW_HEIGHT * (top - (HERO_MODEL.raise ?? 0)) - VIEW_HEIGHT / 2;
 const LOOK_AT = [0, lookY(TOP_MARGIN), 0];
+// The same for lining up with the headline, allowing for perspective: a highest
+// point behind the model's middle is drawn a little nearer the frame's centre.
+const CROWN_SCALE = 1 - (HEIGHT * (HERO_MODEL.crown ?? 0)) / CAMERA_DISTANCE;
+const levelLookY = (top) => HEIGHT - VIEW_HEIGHT * (0.5 - top) * CROWN_SCALE;
+// On wide screens the headline starts level with, or just above, the frame. The
+// canvas reaches this many px above the frame there, so the hat is never cut off.
+const OVERHANG = 48;
+// From the line box's top to the top of the "S" in "Shaping", in em.
+const CAP_TOP = 0.27;
 
 /**
  * The top of the hero's first headline line ("Shaping …") as a share of this
- * frame's height, so the model's head lines up with it. Null when the
+ * frame's height, so the model's head lines up with it (negative when the
+ * headline starts above the frame, as far as the canvas reaches). Null when the
  * headline is not beside the frame (stacked layouts), to keep the default.
  */
 function headlineTopShare(frame) {
@@ -37,20 +47,32 @@ function headlineTopShare(frame) {
   const fontSize = parseFloat(style.fontSize) || 0;
   // Ignore the headline's own entrance slide (a translate while it animates in).
   const slide = style.transform && style.transform !== "none" ? new DOMMatrixReadOnly(style.transform).m42 : 0;
-  const share = (text.top - slide + fontSize * 0.12 - box.top) / box.height;
-  return share > 0 && share < 0.6 ? share : null;
+  const share = (text.top - slide + fontSize * CAP_TOP - box.top) / box.height;
+  return share * box.height > -OVERHANG && share < 0.6 ? share : null;
 }
 
-/** Keeps the camera aimed so the model's top sits at `top` of the frame. */
-function CameraAim({ top }) {
+/**
+ * Keeps the camera aimed so the model's top sits at `top` of the frame. The
+ * canvas may reach `overhang` px above the frame: the view is extended upwards
+ * by that much, so the model keeps its size and place.
+ */
+function CameraAim({ top, overhang }) {
   const camera = useThree((state) => state.camera);
   const invalidate = useThree((state) => state.invalidate);
+  const { width, height } = useThree((state) => state.size);
   useEffect(() => {
-    const y = lookY(top ?? TOP_MARGIN);
+    const y = top === null ? lookY(TOP_MARGIN) : levelLookY(top);
     camera.position.y = y;
     camera.lookAt(0, y, 0);
+    const frameHeight = height - overhang;
+    if (width > 0 && frameHeight > 0) {
+      camera.manual = true; // the projection is set here, not by react-three-fiber
+      camera.aspect = width / frameHeight;
+      if (overhang) camera.setViewOffset(width, frameHeight, 0, -overhang, width, height);
+      else camera.clearViewOffset();
+    }
     invalidate();
-  }, [camera, invalidate, top]);
+  }, [camera, invalidate, top, overhang, width, height]);
   return null;
 }
 const TURN = 0.45; // how far (radians) the model turns towards the mouse at the screen's edge
@@ -196,6 +218,7 @@ const SantaCanvas = ({ active = true, onError }) => {
   // resize and once the page's entrance animations have settled.
   const frameRef = useRef(null);
   const [headTop, setHeadTop] = useState(null);
+  const overhang = headTop === null ? 0 : OVERHANG;
   useEffect(() => {
     const measure = () => setHeadTop(headlineTopShare(frameRef.current));
     measure();
@@ -258,22 +281,24 @@ const SantaCanvas = ({ active = true, onError }) => {
       onLostPointerCapture={endDrag}
     >
       <LoadBoundary onError={onError}>
-        <Canvas
-          className="h-full w-full"
-          frameloop={active ? "always" : "never"}
-          dpr={[1, 2]}
-          camera={{ position: [0, LOOK_AT[1], CAMERA_DISTANCE], fov: FOV }}
-          onCreated={({ camera }) => camera.lookAt(...LOOK_AT)}
-        >
-          <ambientLight intensity={0.55} />
-          <hemisphereLight args={["#dbeafe", "#0b0b0b", 0.6]} />
-          <directionalLight position={[-3, 5, 4]} intensity={2.2} />
-          <directionalLight position={[3, 3, -4]} intensity={1.4} color="#fbbf24" />
-          <CameraAim top={headTop} />
-          <Suspense fallback={<CanvasLoader />}>
-            <Santa />
-          </Suspense>
-        </Canvas>
+        <div className="w-full" style={{ height: `calc(100% + ${overhang}px)`, marginTop: -overhang }}>
+          <Canvas
+            className="h-full w-full"
+            frameloop={active ? "always" : "never"}
+            dpr={[1, 2]}
+            camera={{ position: [0, LOOK_AT[1], CAMERA_DISTANCE], fov: FOV }}
+            onCreated={({ camera }) => camera.lookAt(...LOOK_AT)}
+          >
+            <ambientLight intensity={0.55} />
+            <hemisphereLight args={["#dbeafe", "#0b0b0b", 0.6]} />
+            <directionalLight position={[-3, 5, 4]} intensity={2.2} />
+            <directionalLight position={[3, 3, -4]} intensity={1.4} color="#fbbf24" />
+            <CameraAim top={headTop} overhang={overhang} />
+            <Suspense fallback={<CanvasLoader />}>
+              <Santa />
+            </Suspense>
+          </Canvas>
+        </div>
       </LoadBoundary>
       {HERO_MODEL.author && (
         <p className="absolute bottom-3 right-4 z-10 text-[11px] text-white/35 [&_a:hover]:text-white/70 [&_a]:transition-colors">

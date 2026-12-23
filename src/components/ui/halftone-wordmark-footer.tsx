@@ -35,6 +35,8 @@ export interface FooterColumn {
   links?: FooterLink[]
   /** Custom content, shown instead of the links. */
   content?: React.ReactNode
+  /** Extra class names for the column, e.g. to place it in the grid. */
+  className?: string
 }
 
 export interface HalftoneWordmarkFooterProps {
@@ -496,7 +498,7 @@ export default function HalftoneWordmarkFooter({
           {brandExtra}
         </div>
         {columns.map((col) => (
-          <nav className="hwf-col" key={col.title} aria-label={col.title}>
+          <nav className={"hwf-col " + (col.className ?? "")} key={col.title} aria-label={col.title}>
             <h3>{col.title}</h3>
             {col.content ?? (
               <ul>

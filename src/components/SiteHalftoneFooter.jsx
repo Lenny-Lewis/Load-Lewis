@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
 import SignatureDraw from "@/components/ui/SignatureDraw";
-import { socialImgs } from "../constants";
+import { certificates, socialImgs } from "../constants";
 import { track } from "../lib/analytics";
 import { lazy, Suspense } from "react";
 import { useMediaQuery } from "react-responsive";
@@ -25,6 +25,25 @@ const FOOTER_PALETTE = {
 const WORDMARK = "lennox";
 const WORDMARK_FONT = '"Archivo", "Helvetica Neue", Arial, sans-serif';
 const WORDMARK_WEIGHT = 800;
+
+// A small overlapping stack of certificates; each card opens its own certificate.
+const CertificateStack = () => (
+  <div className="footer-certs-stack">
+    {certificates.map(({ title, preview, href }, index) => (
+      <a
+        key={title}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={title}
+        aria-label={`${title} (opens in a new tab)`}
+        style={{ "--i": index }}
+      >
+        <img src={preview} alt="" width={72} height={51} loading="lazy" decoding="async" />
+      </a>
+    ))}
+  </div>
+);
 
 /**
  * The site's halftone footer, shared by every page that has a footer so they
@@ -61,10 +80,16 @@ const columns = [
   },
   {
     title: "Contact",
+    className: "footer-contact",
     links: [
       { label: "dev@lennoxlewis.co.ke", href: "mailto:dev@lennoxlewis.co.ke" },
       { label: "Start a project", href: "/#contact" },
     ],
+  },
+  {
+    title: "Certificates",
+    className: "footer-certs",
+    content: <CertificateStack />,
   },
 ];
 
@@ -88,7 +113,8 @@ const SiteHalftoneFooter = () => {
 
     if (href.startsWith("mailto:")) track("email_click", { email_source: "site_footer" });
 
-    if (href.startsWith("/")) {
+    // Certificate PDFs are files, not routes: the browser opens them in a new tab.
+    if (href.startsWith("/") && anchor.target !== "_blank") {
       event.preventDefault();
       navigate(href);
     } else if (/^https?:\/\//.test(href)) {

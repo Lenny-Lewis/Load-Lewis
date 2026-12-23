@@ -37,6 +37,9 @@ marketing/launch-promo/
 # Reference video from someone else's TikTok: not ours to redistribute
 Promo_Vid_Inspo.mp4
 
+# Original certificates: some show personal details. Web copies live in public/certificates.
+/certificates/
+
 # Python caches
 __pycache__/
 *.py[cod]

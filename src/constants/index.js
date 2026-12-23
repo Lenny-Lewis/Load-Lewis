@@ -640,6 +640,32 @@ const expCards = [
   },
 ];
 
+// The certificate stack in the footer, front to back. Links go to the issuer's own
+// record where there is one, otherwise to a copy in public/certificates.
+// The IBM transcript PDF shows a birth date and email, so only its Credly badge is linked.
+const certificates = [
+  {
+    title: "AI for Software Engineering, Power Learn Project",
+    preview: "/images/certificates/plp.jpg",
+    href: "/certificates/power-learn-project-ai-software-engineering.pdf",
+  },
+  {
+    title: "Cybersecurity Fundamentals, IBM SkillsBuild",
+    preview: "/images/certificates/ibm.jpg",
+    href: "https://www.credly.com/badges/d5dec39a-b794-456a-bd3a-120c721fd19d",
+  },
+  {
+    title: "Biomedical Research, CITI Program",
+    preview: "/images/certificates/citi.jpg",
+    href: "https://www.citiprogram.org/verify/?waa554126-a1ce-4775-bfe9-9b1767cc2d7c-76986496",
+  },
+  {
+    title: "Participation, Western Region Research and Innovation Consortium",
+    preview: "/images/certificates/wrric.jpg",
+    href: "/certificates/wrric-participation-2026.pdf",
+  },
+];
+
 export const testimonialAvatar = (seed) =>
   `https://api.dicebear.com/10.x/adventurer/svg?seed=${encodeURIComponent(seed)}`;
 
@@ -857,6 +883,7 @@ export {
   services,
   counterItems,
   expCards,
+  certificates,
   testimonials,
   resumeLinks,
   socialImgs,

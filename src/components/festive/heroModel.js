@@ -4,7 +4,10 @@
 // above 1 the legs run off the bottom, as the robot's do. `hide` lists
 // material names whose parts are left out. `raise` moves it up the frame, as a
 // share of the frame's height (0.1 = a tenth of the way up). `turn` (radians)
-// rotates a model that was not modelled facing the camera. Both files are in public/santa/,
+// rotates a model that was not modelled facing the camera.
+// `crown` is how far the model's highest point sits in front of its middle (behind,
+// if negative), as a share of its height; it keeps the head exactly level with the headline.
+// Both files are in public/santa/,
 // each with a licence note beside it. Both are CC BY, which asks for the
 // credit shown under the model.
 const MODELS = {
@@ -36,6 +39,7 @@ const MODELS = {
     raise: 0,
     // Modelled facing away from the camera (his belly is towards -Z): turn him round.
     turn: Math.PI,
+    crown: -0.043,
     hide: [],
     author: null,
     modelUrl: null,
